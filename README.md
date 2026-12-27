@@ -8,7 +8,9 @@ Ein Mod für das Original-UI. Alle Einstellungen stehen im Charaktermenü unter 
 ## Installieren / aktualisieren
 
 **Ab 0.14.1 im Spiel:** Gibt es eine neue Version, meldet Aura das beim Start. Dann im Mods-Fenster
-(L3 + R3, *Spiel > Mods*) bei Deck UI auf **Update** und das Spiel neu starten. Einstellungen bleiben.
+(L3 + R3, *Spiel > Mods*) in der Zeile **Deck UI ... ist verfügbar** auf **Aktualisieren** (nicht das
+obere Aktualisieren neben *Speichern*, das lädt nur die Liste neu) und das Spiel neu starten. Einstellungen
+bleiben.
 Dafür braucht das Gerät Internet.
 
 **Von Hand (beim ersten Mal, oder von einer Version vor 0.14.1):**

@@ -19,6 +19,19 @@ Die Symbole stammen aus Aether, einem Beispiel-Mod von Aura (CC0).
 """
 (repo / "README.md").write_text(readme, encoding="utf-8", newline="\n")
 
+
+def digest(folder):
+    """Wie tools/ui_mods.py in Aura: daran erkennt das Spiel eine unveraenderte Kopie."""
+    h = hashlib.sha256()
+    for p in sorted((p for p in folder.rglob("*") if p.is_file()), key=lambda p: p.relative_to(folder).as_posix()):
+        data = p.read_bytes()
+        h.update(f"{p.relative_to(folder).as_posix()}\0{len(data)}\0".encode())
+        h.update(data)
+    return h.hexdigest()
+
+
+feed = repo / "deck-ui.json"
+releases = json.loads(feed.read_text(encoding="utf-8")).get("releases", {}) if feed.exists() else {}
 mod = json.loads((repo / "deck-ui/mod.json").read_text(encoding="utf-8"))
 v = mod["version"]
 (repo / "dist").mkdir(exist_ok=True)
@@ -30,6 +43,7 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
 data = out.read_bytes()
 site = "https://github.com/Zerbith/aura-deck-ui/releases"
 info = {"version": v, "notes": mod["notes"].split(" 0.")[0], "page": f"{site}/tag/v{v}",
-        "url": f"{site}/download/v{v}/deck-ui.zip", "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
-(repo / "deck-ui.json").write_text(json.dumps(info, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        "url": f"{site}/download/v{v}/deck-ui.zip", "size": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+        "releases": {**releases, v: digest(repo / "deck-ui")}}
+feed.write_text(json.dumps(info, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 print(v, len(data), info["sha256"][:16], info["notes"])

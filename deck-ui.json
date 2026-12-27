@@ -4,5 +4,8 @@
   "page": "https://github.com/Zerbith/aura-deck-ui/releases/tag/v0.14.1",
   "url": "https://github.com/Zerbith/aura-deck-ui/releases/download/v0.14.1/deck-ui.zip",
   "size": 1065025,
-  "sha256": "c626c05ff59e3a5d2231c60f7ee5590c3a82f74cca5f0923eacc9c10d17a6727"
+  "sha256": "c626c05ff59e3a5d2231c60f7ee5590c3a82f74cca5f0923eacc9c10d17a6727",
+  "releases": {
+    "0.14.1": "cd59c66ee5d4cd067761ac79dd86b1631adab87547e819dca6b3bf3ec8ea384b"
+  }
 }
