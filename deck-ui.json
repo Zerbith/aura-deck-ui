@@ -1,12 +1,13 @@
 {
-  "version": "0.14.2",
-  "notes": "0.14.2: Zielsperre auf R3 entfernt.",
-  "page": "https://github.com/Zerbith/aura-deck-ui/releases/tag/v0.14.2",
-  "url": "https://github.com/Zerbith/aura-deck-ui/releases/download/v0.14.2/deck-ui.zip",
-  "size": 1063473,
-  "sha256": "f87b07cc25ac8c66b1ed6302da1de045c14ae560a220ac19bad8661e289223c7",
+  "version": "0.15.0",
+  "notes": "0.15.0: Ehrlicheres Urteil ueber Ausruestung mit Zaubern, Schwaeche des Gegners in Zielanzeige und Schnellleiste, zwei Ausruestungs-Sets mit L2 + L1 und R2 + R1.",
+  "page": "https://github.com/Zerbith/aura-deck-ui/releases/tag/v0.15.0",
+  "url": "https://github.com/Zerbith/aura-deck-ui/releases/download/v0.15.0/deck-ui.zip",
+  "size": 1069816,
+  "sha256": "05177de4c13dfd631dcbf1051b0a4f5049b23c0d44183b75c322bb13a41e5879",
   "releases": {
     "0.14.1": "cd59c66ee5d4cd067761ac79dd86b1631adab87547e819dca6b3bf3ec8ea384b",
-    "0.14.2": "0bad9af0cbd97b6b969635727b6f282fca00c17062ba7858c4c3b7850961098a"
+    "0.14.2": "0bad9af0cbd97b6b969635727b6f282fca00c17062ba7858c4c3b7850961098a",
+    "0.15.0": "89ff43e699d72f73f56b01bbfccd4ad1b4dd04002e32c5dde635d73b542e9807"
   }
 }

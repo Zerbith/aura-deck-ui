@@ -23,6 +23,17 @@ local function count_bag()
       info[k] = it
     end
   end
+  -- Was Kite traegt, zaehlt mit: sonst waere beim Wechsel (45_sets.lua) das Abgelegte "erhalten".
+  -- (Fehlt die Gruppe gerade, etwa beim Laden: gar nicht zaehlen, sonst waere danach alles neu.)
+  local kite = (game.party or {})[1]
+  if not (kite and kite.equipment) then return {}, info end
+  for _, e in ipairs(next(now) and kite.equipment or {}) do
+    if e.item then
+      local k = e.item.category .. ":" .. e.item.id
+      now[k] = (now[k] or 0) + 1
+      info[k] = info[k] or e.item
+    end
+  end
   return now, info
 end
 
@@ -70,7 +81,7 @@ local function second(c)
     local r = DECK.judge(DECK.item_info(c.category, c.id), (game.party or {})[1])
     if r then
       local t, col = DECK.judge_text(r)
-      if not r.ok then t = t .. ": nicht für dich" elseif r.better then t = "besser: " .. t end
+      if not r.ok then t = t .. ": nicht für dich" end
       return t, col
     end
   end
@@ -104,16 +115,20 @@ local function draw()
     local icon = DECK.item_icon(c.category, c.id)
     local is = icon and h - 2 * pad or 0
     local w = math.max(270 * z, (DECK.tsize(head, px)), (DECK.tsize("Erhalten   " .. sub, small))) + is + (icon and pad or 0) + 2 * pad
-    local x = math.max(sc.x + (sc.w - w) / 2, (DECK.party_right or 0) + 8 * z) -- (neben der Gruppe)
+    -- Neben der Gruppe, aber nie ueber den rechten Rand hinaus (dann wird der Text gekuerzt).
+    local left, right = math.max(sc.x, DECK.party_right or 0) + 8 * z, sc.x + sc.w - 8 * z
+    w = math.min(w, right - left)
+    local x = math.min(math.max(sc.x + (sc.w - w) / 2, left), right - w)
     y = y - h
     dl:rect_filled(x, y, x + w, y + h, alpha(ui.rgba(8, 13, 24, 238), f), 3 * z)
     dl:rect(x, y, x + w, y + h, alpha(C.gold, f), 3 * z, 1.5 * z)
     if f >= 1 then DECK.corners(dl, x, y, w, h, z, C.gold) end
     if icon and f > 0.5 then DECK.draw_icon(dl, icon, x + pad, y + pad, is) end
     local tx = x + pad + is + (icon and pad or 0)
-    DECK.text(dl, tx, y + pad * 0.8, alpha(C.white, f), head, px)
+    DECK.text(dl, tx, y + pad * 0.8, alpha(C.white, f), DECK.fit(head, x + w - pad - tx, px), px)
     DECK.text(dl, tx, y + pad + h1, alpha(C.gold, f), "Erhalten", small)
-    DECK.text(dl, tx + (DECK.tsize("Erhalten   ", small)), y + pad + h1, alpha(col, f), sub, small)
+    local sx = tx + (DECK.tsize("Erhalten   ", small))
+    DECK.text(dl, sx, y + pad + h1, alpha(col, f), DECK.fit(sub, x + w - pad - sx, small), small)
     y = y - 6 * z
   end
 end

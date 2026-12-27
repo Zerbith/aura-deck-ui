@@ -1,4 +1,4 @@
-# Deck UI 0.14.2: aufgeräumtes Controller-UI
+# Deck UI 0.15.0: aufgeräumtes Controller-UI
 
 Ein Mod für das Original-UI. Alle Einstellungen stehen im Charaktermenü unter dem Reiter **Optionen**
 (ganz mit dem Controller: A auf - / + ändert einen Wert). Ganz oben dort stehen **Gesamtgröße**,
@@ -28,7 +28,8 @@ Dafür braucht das Gerät Internet.
 | Teil | |
 |---|---|
 | **Charaktermenü** | Die Menütaste öffnet ein Fenster mit Reitern: Ausrüstung, Zauber, Data Drain, Items, Status, Quests, Gruppe, Optionen. Steuerkreuz bewegt, **L1 / R1** wechselt den Reiter, **A** wählt, **B** geht zurück und schließt. "Spielmenu" unten öffnet das Originalmenü. |
-| **Ausrüstung** | Alle 5 Plätze auf einer Seite. Platz markieren zeigt die Werte, **A** öffnet die passenden Teile aus der Tasche mit Vergleich (+ grün, − rot), **A** zieht an. Oben zwischen Gruppenmitgliedern wechseln (fremde nur Anzeige). |
+| **Ausrüstung** | Alle 5 Plätze auf einer Seite. Platz markieren zeigt die Werte, **A** öffnet die passenden Teile aus der Tasche mit Urteil (**besser**, **etwa gleich**, **schlechter**), allen Unterschieden und den Zaubern, die du gewinnst oder verlierst; **A** zieht an. Oben zwischen Gruppenmitgliedern wechseln (fremde nur Anzeige). |
+| **Ausrüstungs-Sets** | Unten im Reiter Ausrüstung: **Set 1** und **Set 2** speichern, was Kite gerade trägt. Draußen und im Kampf wechselt **L2 halten + L1** zu Set 1, **R2 halten + R1** zu Set 2. Jeder Druck legt ein Teil an, die Waffe zuerst. Kostet das Set einen Zauber, warnt der erste Druck nur. |
 | **Zauber** | Alle Zauber nach Art. **A** wirkt (Heilzauber fragen nach dem Ziel). Ganz oben **Schnellleiste belegen**: Taste wählen (z. B. L2 + A), dann Zauber oder Item, nur mit Steuerkreuz und A. Alternativ markieren und **L2 + Taste** drücken. Belegte Zauber zeigen ihre Taste. |
 | **Items** | Benutzbare Items, **A** benutzt (Heilitems fragen nach dem Ziel). Ganz oben **Schlüsselgegenstände** (ansehen und benutzen) und **Zuletzt erhalten** (alles, was seit dem Spielstart dazukam). |
 | **Status / Quests** | Werte und Ausrüstung der Gruppe; alle Quests, **A** klappt eine auf. |
@@ -42,11 +43,18 @@ Dafür braucht das Gerät Internet.
 | **Beute** | Beim Würfeln oben: passt die Beute zu wem, ist sie besser. Wahlweise automatisch Need, Greed oder Pass. |
 | **Quest-Tracker** | Rechts direkt unter der Minimap: Story und Nebenquests mit den nächsten Schritten. An/aus mit **F9** (in Steam z. B. auf eine Rückentaste legen) oder im Reiter Quests ganz oben. Nur in Stadt, Feld und Dungeon, nicht in Szenen. |
 | **Gruppenanzeige** | Schmale Zeilen links statt der großen Leiste unten, mit HP/SP und Zuständen. An Kites Gesicht steht seine Virus-Infektion in Prozent. |
-| **Ziel** | Oben mittig: HP, Protect Break mit Restzeit, "DATA DRAIN!". |
+| **Ziel** | Oben mittig: HP, wogegen der Gegner schwach ist (Zauber dieses Elements leuchten in der Schnellleiste), Protect Break mit Restzeit, "DATA DRAIN!". |
 | **Auto-Angriff** | Angriffstaste **gedrückt halten**. Das macht Aura selbst: Overlay (L3 + R3) > **Spiel** > **Auto-Angriff** auf **Halten**. |
 | **Erhaltene Items** | Alles Neue erscheint groß mit Symbol und Namen, bei Ausrüstung auch, ob es für dich besser ist. Dauer und Schalter: Reiter Optionen, "Erhaltene Gegenstände". |
 | **Meldungen** | Kurze Hinweise links über der Gruppe: Level-Ups, Antworten auf Einladungen, Schnellzauber. Ein kleines **AUTO**-Schild unten rechts, solange Auto-Attack läuft. |
 | **Minimap** | Mitspieler als grüne (Gruppe) und blaue (andere Spieler) Punkte mit Namen. Liegt jemand außerhalb, steht der Punkt am Rand in seiner Richtung. |
+
+## Neu in 0.15.0
+
+- **Ehrlicheres Urteil über Ausrüstung:** Angriff, Abwehr, Treffer und Ausweichen zählen so, wie sie in der Schadensformel des Spiels wirken. Elementwerte machen dort kaum etwas aus, stehen darum blass da und kippen das Urteil nie. Es bleibt eine Schätzung.
+- **Zauber im Vergleich:** „neu“ und „weg“ zeigen, was ein Teil bringt und kostet. In diesem Spiel kommen Zauber von der Ausrüstung, das ist oft wichtiger als ein paar Punkte.
+- **Schwäche des Gegners** in der Zielanzeige, z. B. „schwach gegen Feuer“. Ein Zauber dieses Elements kann doppelten Schaden machen und leuchtet in der Schnellleiste, wenn du genug SP hast. 46 Gegnerarten der niedrigen Level sind schon dabei; weitere merkt sich die Mod, sobald sie in der Gebietssuche am Chaos Gate auftauchen. Steht nichts da, ist die Schwäche noch unbekannt oder es gibt keine. Abschalten: Optionen, "Zielanzeige".
+- **Zwei Ausrüstungs-Sets** mit **L2 + L1** und **R2 + R1** (siehe Tabelle). Das Spiel erlaubt eine Handlung je Druck, ein ganzes Set braucht also bis zu fünf Drücke. Die Tasten sind erst belegt, wenn ein Set gespeichert ist. Abschalten: Optionen, "Ausrüstungs-Sets".
 
 ## Neu in 0.14.2
 
@@ -155,5 +163,6 @@ Dafür braucht das Gerät Internet.
 
 ## Herkunft
 
-Deck UI ist ein inoffizieller Fan-Mod für [Aura](https://github.com/denoflionsx/Aura) und enthält keine Spieldaten.
+Deck UI ist ein inoffizieller Fan-Mod für [Aura](https://github.com/denoflionsx/Aura) und enthält keine Dateien des Spiels, nur
+eine kleine Liste, welche Gegnerart gegen welches Element schwach ist.
 Die Symbole stammen aus Aether, einem Beispiel-Mod von Aura (CC0).

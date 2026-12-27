@@ -421,9 +421,58 @@ function DECK.suggested_level(info)
   return nil
 end
 
+-- Die sechs Elemente. Gegensaetze: Erde - Holz, Wasser - Feuer, Donner - Dunkel.
+DECK.ELEMENTS = { "Earth", "Water", "Fire", "Wood", "Thunder", "Darkness" }
+DECK.EL_COL = {
+  Earth = ui.rgba(205, 165, 100, 255), Water = ui.rgba(105, 170, 255, 255), Fire = ui.rgba(255, 125, 90, 255),
+  Wood = ui.rgba(120, 210, 120, 255), Thunder = ui.rgba(250, 220, 100, 255), Darkness = ui.rgba(190, 140, 240, 255),
+}
+
+local skill_infos = {}
+function DECK.skill_info(id)
+  if skill_infos[id] == nil then skill_infos[id] = game.skill_info(id) or false end
+  return skill_infos[id] or nil
+end
+
+-- Was ein Punkt eines Werts ungefaehr ausmacht, als Anteil (0.01 = 1 % mehr Schaden oder 1 %
+-- weniger einstecken), nach der Schadensformel des Spiels (CalcBattleDamage):
+--   Schaden = Angriff^2 / (2 * Abwehr); Treffer und Ausweichen: 1 % und 2/3 % je Punkt;
+--   Elemente gehen nur in Elementangriffe ein und dort mit einem Zehntel der Groesse (und Elementangriffe sind selten).
+-- Magie zaehlt beim Wavemaster voll und koerperlicher Angriff wenig, sonst umgekehrt.
+local function weight(name, c, have)
+  local mage = c.job == 5
+  local v = math.max(8, have[name] or 0)
+  if name == "Physical attack" then return 2 / v * (mage and 0.25 or 1) end
+  if name == "Magical attack" then return 2 / v * (mage and 1 or 0.25) end
+  if name == "Physical defense" then return 1 / v end
+  if name == "Magical defense" then return 0.5 / v end
+  if name == "Physical accuracy" then return 0.01 * (mage and 0.25 or 1) end
+  if name == "Magical accuracy" then return 0.01 * (mage and 1 or 0.25) end
+  if name == "Physical evade" then return 0.0067 end
+  if name == "Magical evade" then return 0.0033 end
+  if DECK.EL_COL[name] then return 0.02 / v end
+  return 0.001 -- (Geist, Koerper: Schutz vor Zustaenden)
+end
+
+-- Die Zauber eines Teils, die der Charakter dadurch gewinnt (oder verliert): die ihm kein anderes
+-- getragenes Teil gibt.
+local function skill_names(from, without)
+  local out = {}
+  for _, id in ipairs(from or {}) do
+    if not without[id] then
+      local sk = DECK.skill_info(id)
+      out[#out + 1] = { id = id, name = sk and sk.name or "?", element = sk and sk.element }
+    end
+  end
+  return out
+end
+
 -- Wie ein Ausruestungsteil (item_info) fuer Charakter c ist:
 -- { ok = traegt er es?, why = Grund wenn nicht, diffs = { {name, diff}, ... } gegen das Getragene,
---   best = groesste Aenderung, better = mehr Plus als Minus }; nil fuer Nicht-Ausruestung.
+--   verdict = "better", "same" oder "worse", better = verdict ist "better",
+--   best = die Aenderung, die am meisten fuer das Urteil spricht,
+--   gain, loss = Zauber { id, name, element }, die dazukommen und wegfallen }; nil fuer Nicht-Ausruestung.
+-- Ein besseres Teil kann trotzdem Zauber kosten: das steht in loss, nicht im Urteil.
 function DECK.judge(info, c)
   if not (info and c and info.category and info.category <= 9) then return nil end
   local slot = info.category <= 5 and "Weapon" or SLOT_OF_CAT[info.category]
@@ -431,8 +480,11 @@ function DECK.judge(info, c)
   local why = DECK.cannot_wear(info, c)
   if why then r.ok, r.why = false, why end
   local worn
+  local others = {} -- (Zauber der uebrigen getragenen Teile)
   for _, e in ipairs(c.equipment or {}) do
-    if e.slot == slot and e.item then worn = DECK.item_info(e.item.category, e.item.id) end
+    local i = e.item and DECK.item_info(e.item.category, e.item.id)
+    if i and e.slot == slot then worn = i
+    elseif i then for _, id in ipairs(i.skills or {}) do others[id] = true end end
   end
   local old, seen = {}, {}
   for _, st in ipairs(worn and worn.stats or {}) do old[st.name] = st.value end
@@ -443,48 +495,58 @@ function DECK.judge(info, c)
   for _, st in ipairs(worn and worn.stats or {}) do
     if not seen[st.name] then r.diffs[#r.diffs + 1] = { st.name, -st.value } end
   end
-  local sum = 0
-  for _, d in ipairs(r.diffs) do
-    sum = sum + d[2]
+  local have = {}
+  for _, st in ipairs(c.stats or {}) do have[st.name] = st.value end
+  local sum, elements, parts = 0, 0, {}
+  for i, d in ipairs(r.diffs) do
+    local v = d[2] * weight(d[1], c, have)
+    if DECK.EL_COL[d[1]] then elements, parts[i] = elements + v, 0
+    else sum, parts[i] = sum + v, v end
   end
-  r.better = sum > 0
-  -- Die groesste Aenderung in Richtung des Urteils (nicht "-3" bei einem besseren Teil).
-  for _, d in ipairs(r.diffs) do
-    local v = r.better and d[2] or -d[2]
-    if v > 0 and (not r.best or v > math.abs(r.best[2])) then r.best = d end
+  sum = sum + math.max(-0.015, math.min(0.015, elements)) -- (Elemente allein kippen das Urteil nie)
+  r.score = sum
+  r.verdict = sum >= 0.02 and "better" or sum <= -0.02 and "worse" or "same"
+  r.better = r.verdict == "better"
+  -- Die Aenderung, die am meisten fuer das Urteil spricht (nicht "-3" bei einem besseren Teil).
+  local top = 0
+  for i, d in ipairs(r.diffs) do
+    local v = sum >= 0 and parts[i] or -parts[i]
+    if v > top then top, r.best = v, d end
   end
+  local new_ids, old_ids = {}, {}
+  for _, id in ipairs(info.skills or {}) do new_ids[id] = true end
+  for _, id in ipairs(worn and worn.skills or {}) do old_ids[id] = true end
+  for id in pairs(others) do new_ids[id], old_ids[id] = true, true end
+  r.gain = skill_names(info.skills, old_ids)
+  r.loss = skill_names(worn and worn.skills, new_ids)
   r.worn = worn
   return r
 end
 
--- Ein Urteil als farbige Stuecke { {text, farbe}, ... }: bei Ruestung zuerst ihre Art
--- (gruen: tragbar, rot: nicht), dann die groesste Aenderung; bei Waffen anderer Klassen
--- "nicht ausruestbar".
-function DECK.judge_parts(r, info)
-  local C = DECK.C
-  if not r then return {} end
-  local parts = {}
-  local kind = DECK.armour_type(info)
-  if kind then parts[#parts + 1] = { kind, r.ok and C.good or C.bad } end
-  if not r.ok then
-    if not kind then parts[#parts + 1] = { r.why, C.bad } end
-    return parts
+-- "Vak Kruz (Feuer), Repth": Zauber aus gain / loss.
+function DECK.skill_list(list)
+  local t = {}
+  for _, s in ipairs(list or {}) do
+    t[#t + 1] = s.name .. (s.element and (" (" .. DECK.stat_de(s.element) .. ")") or "")
   end
-  if not r.best then
-    parts[#parts + 1] = { "gleich", C.dim }
-  else
-    parts[#parts + 1] = { string.format("%+d %s", r.best[2], DECK.stat_de(r.best[1])), r.better and C.good or C.bad }
-  end
-  return parts
+  return table.concat(t, ", ")
 end
 
--- Die Stuecke in einer Zeile (in einem Fenster).
-function DECK.parts_line(parts, gap)
-  for i, p in ipairs(parts) do
-    if i > 1 then ui.same_line(); ui.text_colored(DECK.C.dim, gap or "  ") ; ui.same_line() end
-    ui.text_colored(p[2], p[1])
-  end
+-- Was ein Teil an Zaubern bringt und kostet, als Zeilen im Fenster; gibt ihre Zahl zurueck.
+function DECK.skill_lines(r)
+  local n = 0
+  if r and r.ok and #r.gain > 0 then ui.text_colored(DECK.C.good, "  neu: " .. DECK.skill_list(r.gain)) n = n + 1 end
+  if r and r.ok and #r.loss > 0 then ui.text_colored(DECK.C.bad, "  weg: " .. DECK.skill_list(r.loss)) n = n + 1 end
+  return n
 end
+
+-- Farbe eines Unterschieds: Elementwerte blass, sie machen fast nichts aus.
+function DECK.diff_col(d)
+  if DECK.EL_COL[d[1]] then return DECK.C.dim end
+  return d[2] > 0 and DECK.C.good or DECK.C.bad
+end
+
+local VERDICT_DE = { better = "besser", same = "etwa gleich", worse = "schlechter" }
 
 -- Itemlisten des Spiels (Laden, Gegenstaende) meldet menu.options() nicht. Der Name des markierten
 -- Teils steht aber im Hilfefenster darunter: das erste Teil der Liste, das dort genannt ist.
@@ -500,12 +562,16 @@ function DECK.help_item(list)
   return nil
 end
 
--- Kurztext eines Urteils (eine Farbe): "+12 Phys. Angriff" / "schwere Ruestung" / "gleich".
+-- Kurztext eines Urteils und seine Farbe: "besser: +12 Phys. Angriff" / "schwere Ruestung" /
+-- "etwa gleich". Kostet das Teil Zauber, steht das dahinter.
 function DECK.judge_text(r)
   if not r then return "", DECK.C.dim end
   if not r.ok then return r.why, DECK.C.bad end
-  if not r.best then return "gleich", DECK.C.dim end
-  return string.format("%+d %s", r.best[2], DECK.stat_de(r.best[1])), r.better and DECK.C.good or DECK.C.bad
+  local t = VERDICT_DE[r.verdict]
+  if r.verdict ~= "same" and r.best then t = t .. string.format(": %+d %s", r.best[2], DECK.stat_de(r.best[1])) end
+  if #r.loss > 0 and #r.gain > 0 then t = t .. ", andere Zauber" elseif #r.loss > 0 then t = t .. ", -Zauber" elseif #r.gain > 0 then t = t .. ", +Zauber" end
+  local C = DECK.C
+  return t, r.verdict == "better" and (#r.loss > 0 and C.gold or C.good) or r.verdict == "same" and C.dim or C.bad
 end
 
 -- Uebergabe an ein Menue des Spiels: erst wenn A wieder los ist, sonst zaehlt derselbe Druck dort

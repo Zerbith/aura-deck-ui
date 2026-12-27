@@ -14,7 +14,8 @@ readme = (repo / "README.md").read_text(encoding="utf-8")
 readme += """
 ## Herkunft
 
-Deck UI ist ein inoffizieller Fan-Mod für [Aura](https://github.com/denoflionsx/Aura) und enthält keine Spieldaten.
+Deck UI ist ein inoffizieller Fan-Mod für [Aura](https://github.com/denoflionsx/Aura) und enthält keine Dateien des Spiels, nur
+eine kleine Liste, welche Gegnerart gegen welches Element schwach ist.
 Die Symbole stammen aus Aether, einem Beispiel-Mod von Aura (CC0).
 """
 (repo / "README.md").write_text(readme, encoding="utf-8", newline="\n")

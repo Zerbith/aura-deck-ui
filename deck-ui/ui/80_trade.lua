@@ -88,11 +88,12 @@ local function details(o, w)
         for _, d in ipairs(r.diffs) do
           if d[2] ~= 0 then
             if n % 3 > 0 then ui.same_line(w * (n % 3) / 3 + 12 * DECK.z()) end
-            ui.text_colored(d[2] > 0 and DECK.C.good or DECK.C.bad, string.format("  %+d %s", d[2], DECK.stat_de(d[1])))
+            ui.text_colored(DECK.diff_col(d), string.format("  %+d %s", d[2], DECK.stat_de(d[1])))
             n = n + 1
           end
         end
         if n == 0 then ui.text_disabled("  gleiche Werte") end
+        DECK.skill_lines(r)
       end
     end
   end
@@ -108,7 +109,6 @@ local function page_offers(tr, w)
       local r = DECK.judge(DECK.item_info(o.category, o.id), me)
       if r then
         note, col = DECK.judge_text(r)
-        if r.ok and r.better then note = "besser: " .. note end
       end
     end
     local clicked, focused = DECK.row("of", tostring(o.name) .. ((o.count or 1) > 1 and ("  x" .. o.count) or ""), note, col, w, false, false,

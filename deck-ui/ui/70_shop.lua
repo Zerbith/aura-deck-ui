@@ -19,11 +19,11 @@ local function diff_lines(r, col2)
     if d[2] ~= 0 then
       n = n + 1
       if n % 2 == 0 then ui.same_line(col2) end
-      ui.text_colored(d[2] > 0 and DECK.C.good or DECK.C.bad, string.format("  %+d %s", d[2], stat_short(d[1])))
+      ui.text_colored(DECK.diff_col(d), string.format("  %+d %s", d[2], stat_short(d[1])))
     end
   end
   if n == 0 then ui.text_disabled("  gleiche Werte") end
-  return math.max(1, math.ceil(n / 2))
+  return math.max(1, math.ceil(n / 2)) + DECK.skill_lines(r)
 end
 
 on("frame", function()

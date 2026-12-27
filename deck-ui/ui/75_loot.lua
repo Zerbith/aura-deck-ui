@@ -58,7 +58,7 @@ on("frame", function()
           ui.text(" " .. (c.name or "?"))
           ui.same_line()
           local t, col = DECK.judge_text(r)
-          ui.text_colored(col, ((r.ok and r.better) and "besser: " or "") .. t)
+          ui.text_colored(col, t)
         end
       end
     end

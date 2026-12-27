@@ -118,6 +118,18 @@ local function entry(v)
   return { icon = icon, name = sk.name, note = (sk.sp_cost or 0) > 0 and tostring(sk.sp_cost) or "", usable = sk.usable, have = true }
 end
 
+-- Das Element dessen, was auf einer Belegung liegt (Zauber oder Schriftrolle), oder nil.
+local function element_of(v)
+  if v == nil then return nil end
+  local cat, id = parse_item(v)
+  local info
+  if cat then
+    local it = item_info(cat, id)
+    info = it and it.skill and info_of(it.skill)
+  else info = info_of(v) end
+  return info and info.target == "enemy" and info.element or nil
+end
+
 -- Fuer das Deck-UI-Menue (50_menu.lua): Belegung lesen, Zeilen kennzeichnen.
 DECK.qc = { SLOTS = SLOTS, slots = slots, kite_skill = kite_skill, item_value = item_value }
 -- Das Menue setzt fuer die markierte Zeile DECK.focus = { value = <Belegung>, name = ..., t = ui.time() }.
@@ -387,6 +399,16 @@ local function draw_bar(sc)
   -- Wechselnde Leiste: nur die Reihe der gehaltenen Taste, ohne Taste die von L2.
   local function down(t) return input.pad_held and input.pad_held(t) or false end
   local swap = settings.bar_swap and input.pad_held ~= nil
+  -- Liegt etwas bereit, wogegen der Gegner schwach ist? (30_target.lua)
+  local weak = DECK.aim_weak
+  local weak_col = weak and DECK.EL_COL[weak]
+  local hits = {}
+  for j = 1, weak and 16 or 0 do
+    if element_of(s[j]) == weak then
+      local en = entry(s[j])
+      if en and en.usable then hits[j] = true; hits[j <= 8 and "L2" or "R2"] = true end
+    end
+  end
   local first, last = 1, r2 and 2 or 1
   if swap then
     first = (down("r2") and not down("l2")) and 2 or 1
@@ -398,8 +420,8 @@ local function draw_bar(sc)
   local tw, th = DECK.tsize(tag, px)
   local held = down(tag:lower())
   if swap then -- beide Tasten nennen, die gezeigte hell
-    DECK.text(dl, mid - tw / 2, base - th - 1 * z, row == 1 and (held and C.glow or C.text) or C.off, "L2", px)
-    DECK.text(dl, mid - tw / 2, base + 1 * z, row == 2 and C.glow or C.off, "R2", px)
+    DECK.text(dl, mid - tw / 2, base - th - 1 * z, hits.L2 and weak_col or row == 1 and (held and C.glow or C.text) or C.off, "L2", px)
+    DECK.text(dl, mid - tw / 2, base + 1 * z, hits.R2 and weak_col or row == 2 and C.glow or C.off, "R2", px)
   else
     DECK.text(dl, mid - tw / 2, base - th / 2, held and C.glow or C.dim, tag, px)
   end
@@ -420,6 +442,9 @@ local function draw_bar(sc)
       local a = math.floor(255 * (1 - t / 0.6))
       dl:rect_filled(x, y, x + cw, y + ch, ui.rgba(255, 220, 120, a // 3), 4 * z)
       dl:rect(x, y, x + cw, y + ch, ui.rgba(255, 220, 120, a), 4 * z, 2.5 * z)
+    elseif hits[i] then -- (trifft die Schwaeche: Rand in der Farbe des Elements, pulsierend)
+      local p = 0.5 + 0.5 * math.sin(now * 5)
+      dl:rect(x - z, y - z, x + cw + z, y + ch + z, weak_col, 5 * z, (2 + 1.5 * p) * z)
     elseif held then -- (Trigger gehalten: diese Reihe ist gemeint)
       dl:rect(x, y, x + cw, y + ch, DECK.C.accent, 4 * z, 1.5 * z)
     else

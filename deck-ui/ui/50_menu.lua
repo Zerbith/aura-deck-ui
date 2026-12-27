@@ -225,7 +225,39 @@ local function equip_candidates(c, slot)
   return list
 end
 
+-- Ein Ausruestungs-Set (45_sets.lua): anlegen, neu speichern, was es enthaelt und an Zaubern aendert.
+local SET_STATE = { on = "angelegt", bag = "in der Tasche", gone = "nicht dabei" }
+local function page_set(n, w)
+  local st = DECK.sets.status(n)
+  if row("setgo", "Anlegen:   " .. (not st and "Set ist noch leer" or st.todo > 0 and ("nächstes Teil (noch " .. st.todo .. ")") or st.missing > 0 and "der Rest ist nicht dabei" or "ist angelegt"),
+    nil, nil, w, false, not st or st.todo == 0) then
+    say(DECK.sets.step(n, true))
+  end
+  local now = ui.time()
+  if M.set_sure and now - M.set_sure > 3 then M.set_sure = nil end
+  if row("setsave", "Speichern:   " .. ((st and M.set_sure) and "nochmal A: Set überschreiben" or "was Kite jetzt trägt"), nil, nil, w) then
+    if st and not M.set_sure then M.set_sure = now
+    elseif not st or now - M.set_sure > 0.25 then
+      M.set_sure = nil
+      if DECK.sets.save(n) then say("Set " .. n .. " gespeichert") else say("Kite trägt nichts", true) end
+    end
+  end
+  if row("back", "<  Zurück", nil, nil, w) then M.sub, M.set_sure = nil, nil return end
+  ui.separator()
+  ui.text_colored(DECK.C.accent, "Set " .. n)
+  if not st then ui.text_disabled("  noch nichts gespeichert") return end
+  for _, p in ipairs(st.pieces) do
+    DECK.icon_before(p.icon)
+    ui.text((SLOT_DE[p.slot] or p.slot) .. ":  " .. p.name)
+    ui.same_line()
+    ui.text_colored(p.state == "on" and COL.good or p.state == "gone" and COL.bad or COL.dim, "  " .. SET_STATE[p.state])
+  end
+  DECK.skill_lines{ ok = true, gain = st.gain, loss = st.loss }
+  ui.text_disabled("Draußen: " .. DECK.sets.KEYS[n] .. ", jeder Druck legt ein Teil an")
+end
+
 local function page_equip(w)
+  if M.sub == "set1" or M.sub == "set2" then return page_set(M.sub == "set1" and 1 or 2, w) end
   local c = members_row()
   if not c then return end
   local kite = game.player and c.key == game.player.key
@@ -243,6 +275,13 @@ local function page_equip(w)
         if kite then M.slot = e.slot else say("Nur Anzeige: " .. (c.name or "") .. "s Taschen kennt nur das Spielmenü", true) end
       end
     end
+    for n = 1, kite and 2 or 0 do
+      local st = DECK.sets.status(n)
+      local note = not st and "leer" or st.todo + st.missing == 0 and "angelegt" or DECK.sets.KEYS[n]
+      if row("set" .. n, "Set " .. n .. ":   " .. (st and "wechseln oder neu speichern" or "speichern"), note, st and st.todo + st.missing == 0 and COL.good or COL.dim, w) then
+        M.sub = "set" .. n
+      end
+    end
     ui.separator()
     local info = focus_item and item_info(focus_item.category, focus_item.id)
     if info then
@@ -250,6 +289,12 @@ local function page_equip(w)
       local list = {}
       for _, st in ipairs(info.stats or {}) do list[#list + 1] = { string.format("%+d  %s", st.value, stat_de(st.name)), COL.text } end
       stat_grid("worn", list, w)
+      local ids = {}
+      for _, id in ipairs(info.skills or {}) do
+        local sk = skill_info(id)
+        if sk then ids[#ids + 1] = { name = sk.name, element = sk.element } end
+      end
+      if #ids > 0 then ui.text_colored(DECK.C.accent, "Zauber: " .. DECK.skill_list(ids)) end
       detail_lines(info.description)
     else
       ui.text_disabled("Platz markieren: Werte; A: wechseln")
@@ -271,11 +316,7 @@ local function page_equip(w)
     if need then
       note, col = need, COL.bad
     else
-      local best
-      for _, d in ipairs(compare(info, worn_info)) do
-        if d[2] ~= 0 and (not best or math.abs(d[2]) > math.abs(best[2])) then best = d end
-      end
-      if best then note, col = string.format("%+d %s", best[2], stat_de(best[1])), best[2] > 0 and COL.good or COL.bad end
+      note, col = DECK.judge_text(DECK.judge(info, c))
     end
     local clicked, focused = row("cand", it.name .. (it.count and it.count > 1 and ("  x" .. it.count) or ""), note, col, w, false, need, DECK.item_icon(it.category, it.id))
     if focused then focus = info end
@@ -283,16 +324,17 @@ local function page_equip(w)
       if need then say(it.name .. ": " .. need, true)
       elseif run(it.name .. " angezogen", "equip", c.key, it) then M.slot = nil end
     end
-  end, 8)
+  end, 10)
   ui.separator()
   if focus then
     ui.text(focus.name)
     local list = {}
     for _, d in ipairs(compare(focus, worn_info)) do
-      if d[2] ~= 0 then list[#list + 1] = { string.format("%+d  %s", d[2], stat_de(d[1])), d[2] > 0 and COL.good or COL.bad } end
+      if d[2] ~= 0 then list[#list + 1] = { string.format("%+d  %s", d[2], stat_de(d[1])), DECK.diff_col(d) } end
     end
     stat_grid("cmp", list, w)
     if #list == 0 then ui.text_disabled("  gleiche Werte") end
+    DECK.skill_lines(DECK.judge(focus, c))
     detail_lines(focus.description)
   else
     ui.text_disabled("Teil markieren: Vergleich; A: anziehen")

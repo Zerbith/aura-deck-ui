@@ -18,12 +18,9 @@ local G = {
   min = nil, max = nil, elements = {}, pages = {}, focus = {},
 }
 
-local ELEMENTS = { "Earth", "Water", "Fire", "Wood", "Thunder", "Darkness" }
+local ELEMENTS = DECK.ELEMENTS
 local EL_DE = { Earth = "Erde", Water = "Wasser", Fire = "Feuer", Wood = "Holz", Thunder = "Donner", Darkness = "Dunkel" }
-local EL_COL = {
-  Earth = ui.rgba(205, 165, 100, 255), Water = ui.rgba(105, 170, 255, 255), Fire = ui.rgba(255, 125, 90, 255),
-  Wood = ui.rgba(120, 210, 120, 255), Thunder = ui.rgba(250, 220, 100, 255), Darkness = ui.rgba(190, 140, 240, 255),
-}
+local EL_COL = DECK.EL_COL
 local SERVER_DE = { [0] = "Delta", "Theta", "Lambda", "Sigma", "Omega" }
 local TABS = { { "find", "Gebietssuche" }, { "recent", "Verlauf" }, { "events", "Story" }, { "towns", "Server" } }
 
@@ -67,6 +64,7 @@ local function details(w)
   if r.story then ui.text_colored(col("gold"), "Story-Gebiet") end
   if r.protected then ui.text_colored(col("pb"), "Geschützt: das Spiel stellt erst seine Fragen (Gate Hack)") end
   if r.enemies and #r.enemies > 0 then
+    DECK.learn_weak(r.enemies)
     ui.spacing()
     ui.text_colored(col("dim"), "Gegner (schwach gegen):")
     for _, e in ipairs(r.enemies) do
@@ -115,6 +113,14 @@ local function page_find(w)
     return
   end
   local list = res.results or {}
+  -- Woran die Gegner schwach sind, merkt sich die Zielanzeige (30_target.lua); einmal je Suche.
+  -- (Erstes und letztes Gebiet gehoeren dazu: ein anderer Server liefert andere.)
+  local a, b = list[1], list[#list]
+  local query = table.concat({ G.min, G.max, #list, table.concat(els, ","), a and triple(a.words) or "", b and triple(b.words) or "" }, "|")
+  if query ~= G.learned then
+    G.learned = query
+    for _, r in ipairs(list) do DECK.learn_weak(r.enemies) end
+  end
   ui.text_colored(col("dim"), #list .. " Gebiete" .. (#list >= 200 and " (die ersten 200)" or "") .. "   A: Einzelheiten")
   DECK.paged("gatefind", list, w, function(r, i)
     if area_row("r" .. i, r, w) then G.pick = r end
