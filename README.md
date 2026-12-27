@@ -1,4 +1,4 @@
-# Deck UI 0.14.1: aufgeräumtes Controller-UI
+# Deck UI 0.14.2: aufgeräumtes Controller-UI
 
 Ein Mod für das Original-UI. Alle Einstellungen stehen im Charaktermenü unter dem Reiter **Optionen**
 (ganz mit dem Controller: A auf - / + ändert einen Wert). Ganz oben dort stehen **Gesamtgröße**,
@@ -43,11 +43,14 @@ Dafür braucht das Gerät Internet.
 | **Quest-Tracker** | Rechts direkt unter der Minimap: Story und Nebenquests mit den nächsten Schritten. An/aus mit **F9** (in Steam z. B. auf eine Rückentaste legen) oder im Reiter Quests ganz oben. Nur in Stadt, Feld und Dungeon, nicht in Szenen. |
 | **Gruppenanzeige** | Schmale Zeilen links statt der großen Leiste unten, mit HP/SP und Zuständen. An Kites Gesicht steht seine Virus-Infektion in Prozent. |
 | **Ziel** | Oben mittig: HP, Protect Break mit Restzeit, "DATA DRAIN!". |
-| **Zielsperre** | Im Kampf **R3** (rechten Stick drücken): nächsten Gegner fest anvisieren, nochmal R3 den nächsten weiter, **L2 + L1** zurück. Die Zielanzeige bekommt einen goldenen Rand und **FEST**. |
 | **Auto-Angriff** | Angriffstaste **gedrückt halten**. Das macht Aura selbst: Overlay (L3 + R3) > **Spiel** > **Auto-Angriff** auf **Halten**. |
 | **Erhaltene Items** | Alles Neue erscheint groß mit Symbol und Namen, bei Ausrüstung auch, ob es für dich besser ist. Dauer und Schalter: Reiter Optionen, "Erhaltene Gegenstände". |
 | **Meldungen** | Kurze Hinweise links über der Gruppe: Level-Ups, Antworten auf Einladungen, Schnellzauber. Ein kleines **AUTO**-Schild unten rechts, solange Auto-Attack läuft. |
 | **Minimap** | Mitspieler als grüne (Gruppe) und blaue (andere Spieler) Punkte mit Namen. Liegt jemand außerhalb, steht der Punkt am Rand in seiner Richtung. |
+
+## Neu in 0.14.2
+
+- Die **Zielsperre auf R3** ist wieder draußen (auch L2 + L1). Die Zielanzeige oben bleibt.
 
 ## Neu in 0.14.1
 
@@ -109,7 +112,7 @@ Dafür braucht das Gerät Internet.
 
 ## Neu in 0.9.0
 
-- **R3** visiert im Kampf einen Gegner fest an (abschaltbar unter Optionen > Kampf).
+- **R3** visiert im Kampf einen Gegner fest an (seit 0.14.2 wieder entfernt).
 - Gut zu wissen: Solange ein Gegner fest anvisiert ist, geht die Aktionstaste nur auf ihn, nicht auf Truhen oder Leute. Die Sperre endet, wenn er besiegt oder weit weg ist, oder mit **Esc** auf der Tastatur. Ein Mod kann sie nicht lösen.
 - **Neuer Look** für alle Teile: gemeinsame Farben, feine Ecken, Balken mit Glanz und weichem Verlauf, Tastensymbole in Farbe.
 - **Gesichter** in der Gruppenanzeige (abschaltbar unter Optionen: "Gesichter zeigen").

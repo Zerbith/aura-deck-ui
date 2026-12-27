@@ -1,11 +1,12 @@
 {
-  "version": "0.14.1",
-  "notes": "0.14.1: Deck UI meldet neue Versionen selbst und laesst sich im Spiel aktualisieren.",
-  "page": "https://github.com/Zerbith/aura-deck-ui/releases/tag/v0.14.1",
-  "url": "https://github.com/Zerbith/aura-deck-ui/releases/download/v0.14.1/deck-ui.zip",
-  "size": 1065025,
-  "sha256": "c626c05ff59e3a5d2231c60f7ee5590c3a82f74cca5f0923eacc9c10d17a6727",
+  "version": "0.14.2",
+  "notes": "0.14.2: Zielsperre auf R3 entfernt.",
+  "page": "https://github.com/Zerbith/aura-deck-ui/releases/tag/v0.14.2",
+  "url": "https://github.com/Zerbith/aura-deck-ui/releases/download/v0.14.2/deck-ui.zip",
+  "size": 1063473,
+  "sha256": "f87b07cc25ac8c66b1ed6302da1de045c14ae560a220ac19bad8661e289223c7",
   "releases": {
-    "0.14.1": "cd59c66ee5d4cd067761ac79dd86b1631adab87547e819dca6b3bf3ec8ea384b"
+    "0.14.1": "cd59c66ee5d4cd067761ac79dd86b1631adab87547e819dca6b3bf3ec8ea384b",
+    "0.14.2": "0bad9af0cbd97b6b969635727b6f282fca00c17062ba7858c4c3b7850961098a"
   }
 }

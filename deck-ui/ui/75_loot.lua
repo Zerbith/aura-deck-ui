@@ -17,9 +17,8 @@ local function apply_auto()
 end
 on("load", function() applied = false end)
 
--- Offene Wuerfe, bei denen wir noch nicht gewaehlt haben (nil: keine). Solange welche da sind,
--- gehoert R3 Auras Beutefenster und nicht der Zielsperre (35_combat.lua).
-function DECK.open_rolls()
+-- Offene Wuerfe, bei denen wir noch nicht gewaehlt haben (nil: keine).
+local function open_rolls()
   local open
   for _, l in ipairs(game.loot or {}) do
     if not l.decided and not l.chosen then open = open or {}; open[#open + 1] = l end
@@ -31,7 +30,7 @@ on("frame", function()
   DECK.loot_shown = false
   if not applied then apply_auto() end
   if not (settings.loot_help and DECK.playing()) or menu.current() then return end
-  local open = DECK.open_rolls()
+  local open = open_rolls()
   -- Nur Ausruestung laesst sich vergleichen.
   local list = {}
   for _, l in ipairs(open or {}) do

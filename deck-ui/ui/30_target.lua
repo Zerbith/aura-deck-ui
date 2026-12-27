@@ -41,18 +41,12 @@ on("frame", function()
   local bar_h = 15 * z
   local h = pad + lh + 4 * z + bar_h + pad + ((pb or e.drainable) and (lh + 4 * z) or 0)
 
-  local fest = DECK.locked and DECK.locked(e.key) -- (35_combat.lua: R3)
-  DECK.panel(dl, x, y, w, h, z, pb and C.pb or fest and C.gold or nil, (pb or fest) and 2 or 1)
+  DECK.panel(dl, x, y, w, h, z, pb and C.pb or nil, pb and 2 or 1)
 
   local lv = "Lv " .. tostring(e.level or "?")
   local lw = DECK.tsize(lv, spx)
   DECK.text(dl, x + pad, y + pad, C.text, DECK.fit(e.name, w - 2 * pad - lw - 8 * z, px), px)
   DECK.text(dl, x + w - pad - lw, y + pad, C.dim, lv, spx)
-  if fest then
-    local fw, fh = DECK.tsize("FEST", spx)
-    DECK.panel(dl, x - fw - 16 * z, y, fw + 12 * z, fh + 8 * z, z, C.gold, 2)
-    DECK.text(dl, x - fw - 10 * z, y + 4 * z, C.gold, "FEST", spx)
-  end
 
   local frac = (e.hp or 0) / math.max(1, e.hp_max or 1)
   local by = y + pad + lh + 4 * z
